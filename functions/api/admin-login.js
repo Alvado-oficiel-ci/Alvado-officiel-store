@@ -1,3 +1,5 @@
+import { createSession } from "./admin-session.js";
+
 export async function onRequestPost({ request, env }) {
   try {
     const data = await request.json();
@@ -16,9 +18,15 @@ export async function onRequestPost({ request, env }) {
       }, { status: 401 });
     }
 
+    const token = await createSession(env.ADMIN_PASSWORD);
+
     return Response.json({
       success: true,
       message: "Connexion autorisée"
+    }, {
+      headers: {
+        "Set-Cookie": `alvado_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`
+      }
     });
 
   } catch (error) {
