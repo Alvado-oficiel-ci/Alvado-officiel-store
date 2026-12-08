@@ -8,16 +8,19 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#222}
-header{background:#f36b21;color:white;padding:22px;text-align:center}
-nav{display:flex;flex-wrap:wrap;gap:10px;padding:15px;background:white}
+header{background:#f36b21;color:white;padding:20px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:15px;padding:15px;background:white}
 nav a{color:#f36b21;text-decoration:none;font-weight:bold}
-main{padding:18px;max-width:1000px;margin:auto}
+main{padding:15px;max-width:1000px;margin:auto}
 h2{color:#f36b21}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.card{background:white;padding:20px;border-radius:10px;box-shadow:0 2px 7px #ddd}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.card,section{background:white;padding:18px;border-radius:10px;margin-bottom:15px}
 .card strong{display:block;font-size:25px;margin-top:10px}
-section{background:white;padding:18px;margin-top:20px;border-radius:10px}
-button{background:#f36b21;color:white;border:0;padding:12px 18px;border-radius:6px}
+.product{border:1px solid #ddd;padding:12px;border-radius:9px;margin:12px 0;background:white}
+.product img{width:100%;max-width:150px;height:130px;object-fit:contain}
+.price{color:#f36b21;font-weight:bold}
+button{background:#f36b21;color:white;border:0;padding:12px;border-radius:6px}
+.status{padding:10px;background:#fff3e9;border-radius:6px}
 </style>
 </head>
 <body>
@@ -25,6 +28,7 @@ button{background:#f36b21;color:white;border:0;padding:12px 18px;border-radius:6
 <h1>ALVADO OFFICIEL STORE</h1>
 <p>Espace administration</p>
 </header>
+
 <nav>
 <a href="#accueil">Tableau de bord</a>
 <a href="#commandes">Commandes</a>
@@ -32,33 +36,107 @@ button{background:#f36b21;color:white;border:0;padding:12px 18px;border-radius:6
 <a href="#stock">Stocks</a>
 <a href="#livraison">Livraisons</a>
 </nav>
+
 <main>
 <section id="accueil">
 <h2>Bienvenue dans votre administration</h2>
-<p>Gérez votre boutique, vos commandes et vos produits depuis cet espace.</p>
+<p>Gestion de votre boutique ALVADO.</p>
 <div class="cards">
-<div class="card">Commandes<strong>0</strong></div>
-<div class="card">Produits<strong>0</strong></div>
-<div class="card">Stocks faibles<strong>0</strong></div>
-<div class="card">Ventes<strong>0 FCFA</strong></div>
+<div class="card">Produits enregistrés<strong id="totalProduits">...</strong></div>
+<div class="card">Commandes<strong>À connecter</strong></div>
+<div class="card">Stocks<strong>À connecter</strong></div>
+<div class="card">Ventes<strong>À connecter</strong></div>
 </div>
 </section>
+
+<section id="produits">
+<h2>Produits de la boutique</h2>
+<button onclick="chargerProduits()">Actualiser les produits</button>
+<p id="message" class="status">Chargement des produits...</p>
+<div id="listeProduits"></div>
+</section>
+
 <section id="commandes">
 <h2>Gestion des commandes</h2>
-<p>Les commandes reçues apparaîtront ici lorsque le système de commandes sera connecté.</p>
+<p>La connexion aux commandes sera ajoutée à l'étape suivante.</p>
 </section>
-<section id="produits">
-<h2>Gestion des produits</h2>
-<p>La gestion des produits sera connectée à la base de données ALVADO.</p>
-</section>
+
 <section id="stock">
 <h2>Gestion des stocks</h2>
-<p>Les quantités par taille, couleur et pointure seront affichées ici.</p>
+<p>La gestion des tailles, couleurs et pointures sera ajoutée ensuite.</p>
 </section>
+
 <section id="livraison">
 <h2>Livraisons et expéditions</h2>
-<p>Suivi des livraisons à domicile et des expéditions partout en Côte d'Ivoire.</p>
+<p>Suivi des livraisons à domicile et des expéditions en Côte d'Ivoire.</p>
 </section>
 </main>
+
+<script>
+function afficherTexte(valeur){
+return String(valeur ?? "").replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+
+async function chargerProduits(){
+const message=document.getElementById("message");
+const liste=document.getElementById("listeProduits");
+const total=document.getElementById("totalProduits");
+
+message.textContent="Chargement des produits...";
+liste.innerHTML="";
+
+try{
+const reponse=await fetch("/api/products");
+const resultat=await reponse.json();
+
+if(!reponse.ok || !resultat.success){
+throw new Error(resultat.message || "Impossible de charger les produits");
+}
+
+const produits=Array.isArray(resultat.products)?resultat.products:[];
+
+total.textContent=produits.length;
+
+if(produits.length===0){
+message.textContent="Aucun produit enregistré pour le moment.";
+return;
+}
+
+message.textContent=produits.length+" produit(s) chargé(s) depuis la boutique.";
+
+produits.forEach(function(produit){
+const article=document.createElement("article");
+article.className="product";
+
+const nom=afficherTexte(produit.name || "Produit sans nom");
+const description=afficherTexte(produit.description || "Aucune description");
+const prix=Number(produit.promotional_price || produit.price || 0);
+const disponibilite=afficherTexte(produit.availability || "Non précisée");
+
+let image="";
+if(produit.image_url && /^https?:\/\//i.test(produit.image_url)){
+image='<img src="'+afficherTexte(produit.image_url)+'" alt="'+nom+'">';
+}
+
+article.innerHTML=
+image+
+"<h3>"+nom+"</h3>"+
+"<p>"+description+"</p>"+
+'<p class="price">'+prix.toLocaleString("fr-FR")+" FCFA</p>"+
+"<p>Disponibilité : "+disponibilite+"</p>";
+
+liste.appendChild(article);
+});
+
+}catch(erreur){
+message.textContent="Erreur : "+erreur.message;
+total.textContent="—";
+}
+}
+
+chargerProduits();
+</script>
 </body>
 </html>
