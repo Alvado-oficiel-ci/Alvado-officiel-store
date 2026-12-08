@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,134 +10,202 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#222}
 header{background:#f36b21;color:white;padding:20px;text-align:center}
-nav{display:flex;flex-wrap:wrap;gap:15px;padding:15px;background:white}
-nav a{color:#f36b21;text-decoration:none;font-weight:bold}
-main{padding:15px;max-width:1000px;margin:auto}
+nav{background:#222;padding:12px;text-align:center}
+nav a{color:white;text-decoration:none;margin:8px;display:inline-block}
+main{max-width:900px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;margin-bottom:18px;border-radius:10px;box-shadow:0 2px 8px #ddd}
 h2{color:#f36b21}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
-.card,section{background:white;padding:18px;border-radius:10px;margin-bottom:15px}
-.card strong{display:block;font-size:25px;margin-top:10px}
-.product{border:1px solid #ddd;padding:12px;border-radius:9px;margin:12px 0;background:white}
-.product img{width:100%;max-width:150px;height:130px;object-fit:contain}
-.price{color:#f36b21;font-weight:bold}
-button{background:#f36b21;color:white;border:0;padding:12px;border-radius:6px}
-.status{padding:10px;background:#fff3e9;border-radius:6px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+button{background:#f36b21;color:white;border:0;padding:13px 18px;border-radius:6px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6}
+.product{border-bottom:1px solid #ddd;padding:12px 0}
+.product img{max-width:100px;max-height:100px;object-fit:cover}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#fff3eb;padding:15px;border-radius:8px;text-align:center}
+.message{padding:10px;border-radius:6px;margin:10px 0;display:none}
+.ok{background:#e0f5e5;color:#17652a}
+.error{background:#ffe3e3;color:#a00000}
+small{color:#666}
 </style>
 </head>
 <body>
+
 <header>
 <h1>ALVADO OFFICIEL STORE</h1>
 <p>Espace administration</p>
 </header>
 
 <nav>
-<a href="#accueil">Tableau de bord</a>
-<a href="#commandes">Commandes</a>
+<a href="/admin/dashboard.html">Tableau de bord</a>
 <a href="#produits">Produits</a>
-<a href="#stock">Stocks</a>
-<a href="#livraison">Livraisons</a>
+<a href="#ajouter">Ajouter un produit</a>
+<a href="/">Voir la boutique</a>
 </nav>
 
 <main>
-<section id="accueil">
-<h2>Bienvenue dans votre administration</h2>
-<p>Gestion de votre boutique ALVADO.</p>
-<div class="cards">
-<div class="card">Produits enregistrés<strong id="totalProduits">...</strong></div>
-<div class="card">Commandes<strong>À connecter</strong></div>
-<div class="card">Stocks<strong>À connecter</strong></div>
-<div class="card">Ventes<strong>À connecter</strong></div>
+
+<section class="card">
+<h2>Tableau de bord</h2>
+<div class="stats">
+<div class="stat">Produits enregistrés<br><strong id="total">0</strong></div>
+<div class="stat">Commandes<br><strong>0</strong></div>
+<div class="stat">Stocks faibles<br><strong>0</strong></div>
+<div class="stat">Ventes<br><strong>0 FCFA</strong></div>
 </div>
+<p><small>Les commandes, stocks et ventes seront activés dans les prochaines étapes.</small></p>
 </section>
 
-<section id="produits">
+<section class="card" id="ajouter">
+<h2>Ajouter un produit</h2>
+<div id="message" class="message"></div>
+
+<form id="productForm">
+<label>Nom du produit *</label>
+<input name="name" required placeholder="Exemple : Chaussures Nike">
+
+<label>Description</label>
+<textarea name="description" rows="3" placeholder="Description du produit"></textarea>
+
+<label>Catégorie</label>
+<select name="category">
+<option value="">Sans catégorie pour le moment</option>
+<option value="Chaussures">Chaussures</option>
+<option value="Vêtements">Vêtements</option>
+</select>
+
+<label>Prix en FCFA *</label>
+<input name="price" type="number" min="1" required placeholder="18000">
+
+<label>Prix promotionnel en FCFA</label>
+<input name="promotional_price" type="number" min="1" placeholder="Facultatif">
+
+<label>Disponibilité</label>
+<select name="availability">
+<option value="disponible">Disponible</option>
+<option value="sur_commande">Sur commande</option>
+</select>
+
+<label>Lien de la photo du produit</label>
+<input name="image_url" type="url" placeholder="https://...">
+
+<button type="submit" id="saveButton">Enregistrer le produit</button>
+</form>
+</section>
+
+<section class="card" id="produits">
 <h2>Produits de la boutique</h2>
-<button onclick="chargerProduits()">Actualiser les produits</button>
-<p id="message" class="status">Chargement des produits...</p>
-<div id="listeProduits"></div>
+<div id="productsList">Chargement des produits...</div>
+<button type="button" onclick="loadProducts()">Actualiser la liste</button>
 </section>
 
-<section id="commandes">
-<h2>Gestion des commandes</h2>
-<p>La connexion aux commandes sera ajoutée à l'étape suivante.</p>
-</section>
-
-<section id="stock">
-<h2>Gestion des stocks</h2>
-<p>La gestion des tailles, couleurs et pointures sera ajoutée ensuite.</p>
-</section>
-
-<section id="livraison">
-<h2>Livraisons et expéditions</h2>
-<p>Suivi des livraisons à domicile et des expéditions en Côte d'Ivoire.</p>
-</section>
 </main>
 
 <script>
-function afficherTexte(valeur){
-return String(valeur ?? "").replace(/[&<>"']/g,function(c){
-return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+const form = document.getElementById("productForm");
+const message = document.getElementById("message");
+const saveButton = document.getElementById("saveButton");
+
+function showMessage(text, success) {
+  message.textContent = text;
+  message.className = "message " + (success ? "ok" : "error");
+  message.style.display = "block";
+}
+
+async function loadProducts() {
+  const list = document.getElementById("productsList");
+  list.textContent = "Chargement des produits...";
+
+  try {
+    const response = await fetch("/api/products");
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Erreur de chargement");
+    }
+
+    const products = data.products || [];
+    document.getElementById("total").textContent = products.length;
+
+    if (products.length === 0) {
+      list.textContent = "Aucun produit enregistré pour le moment.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    products.forEach(product => {
+      const item = document.createElement("div");
+      item.className = "product";
+
+      const name = document.createElement("h3");
+      name.textContent = product.name || "Produit";
+
+      const price = document.createElement("p");
+      price.textContent = "Prix : " + Number(product.price || 0).toLocaleString("fr-FR") + " FCFA";
+
+      const category = document.createElement("p");
+      category.textContent = "Catégorie : " + (product.category || "Non définie");
+
+      const availability = document.createElement("p");
+      availability.textContent = "Disponibilité : " + (product.availability || "Non précisée");
+
+      item.append(name, price, category, availability);
+
+      if (product.image_url) {
+        const img = document.createElement("img");
+        img.src = product.image_url;
+        img.alt = product.name || "Produit";
+        item.appendChild(img);
+      }
+
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    list.textContent = "Impossible de charger les produits : " + error.message;
+  }
+}
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+  saveButton.disabled = true;
+  saveButton.textContent = "Enregistrement...";
+  message.style.display = "none";
+
+  const data = Object.fromEntries(new FormData(form).entries());
+  data.price = Number(data.price);
+  data.promotional_price = data.promotional_price
+    ? Number(data.promotional_price)
+    : null;
+
+  try {
+    const response = await fetch("/api/admin-products", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Enregistrement impossible");
+    }
+
+    showMessage("Produit enregistré avec succès !", true);
+    form.reset();
+    await loadProducts();
+
+  } catch (error) {
+    showMessage(error.message, false);
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Enregistrer le produit";
+  }
 });
-}
 
-async function chargerProduits(){
-const message=document.getElementById("message");
-const liste=document.getElementById("listeProduits");
-const total=document.getElementById("totalProduits");
-
-message.textContent="Chargement des produits...";
-liste.innerHTML="";
-
-try{
-const reponse=await fetch("/api/products");
-const resultat=await reponse.json();
-
-if(!reponse.ok || !resultat.success){
-throw new Error(resultat.message || "Impossible de charger les produits");
-}
-
-const produits=Array.isArray(resultat.products)?resultat.products:[];
-
-total.textContent=produits.length;
-
-if(produits.length===0){
-message.textContent="Aucun produit enregistré pour le moment.";
-return;
-}
-
-message.textContent=produits.length+" produit(s) chargé(s) depuis la boutique.";
-
-produits.forEach(function(produit){
-const article=document.createElement("article");
-article.className="product";
-
-const nom=afficherTexte(produit.name || "Produit sans nom");
-const description=afficherTexte(produit.description || "Aucune description");
-const prix=Number(produit.promotional_price || produit.price || 0);
-const disponibilite=afficherTexte(produit.availability || "Non précisée");
-
-let image="";
-if(produit.image_url && /^https?:\/\//i.test(produit.image_url)){
-image='<img src="'+afficherTexte(produit.image_url)+'" alt="'+nom+'">';
-}
-
-article.innerHTML=
-image+
-"<h3>"+nom+"</h3>"+
-"<p>"+description+"</p>"+
-'<p class="price">'+prix.toLocaleString("fr-FR")+" FCFA</p>"+
-"<p>Disponibilité : "+disponibilite+"</p>";
-
-liste.appendChild(article);
-});
-
-}catch(erreur){
-message.textContent="Erreur : "+erreur.message;
-total.textContent="—";
-}
-}
-
-chargerProduits();
+loadProducts();
 </script>
+
 </body>
 </html>
+
