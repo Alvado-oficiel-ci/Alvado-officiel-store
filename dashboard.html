@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration - ALVADO OFFICIEL STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#222}
+header{background:#f36b21;color:white;padding:22px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:10px;padding:15px;background:white}
+nav a{color:#f36b21;text-decoration:none;font-weight:bold}
+main{padding:18px;max-width:1000px;margin:auto}
+h2{color:#f36b21}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card{background:white;padding:20px;border-radius:10px;box-shadow:0 2px 7px #ddd}
+.card strong{display:block;font-size:25px;margin-top:10px}
+section{background:white;padding:18px;margin-top:20px;border-radius:10px}
+button{background:#f36b21;color:white;border:0;padding:12px 18px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>ALVADO OFFICIEL STORE</h1>
+<p>Espace administration</p>
+</header>
+<nav>
+<a href="#accueil">Tableau de bord</a>
+<a href="#commandes">Commandes</a>
+<a href="#produits">Produits</a>
+<a href="#stock">Stocks</a>
+<a href="#livraison">Livraisons</a>
+</nav>
+<main>
+<section id="accueil">
+<h2>Bienvenue dans votre administration</h2>
+<p>Gérez votre boutique, vos commandes et vos produits depuis cet espace.</p>
+<div class="cards">
+<div class="card">Commandes<strong>0</strong></div>
+<div class="card">Produits<strong>0</strong></div>
+<div class="card">Stocks faibles<strong>0</strong></div>
+<div class="card">Ventes<strong>0 FCFA</strong></div>
+</div>
+</section>
+<section id="commandes">
+<h2>Gestion des commandes</h2>
+<p>Les commandes reçues apparaîtront ici lorsque le système de commandes sera connecté.</p>
+</section>
+<section id="produits">
+<h2>Gestion des produits</h2>
+<p>La gestion des produits sera connectée à la base de données ALVADO.</p>
+</section>
+<section id="stock">
+<h2>Gestion des stocks</h2>
+<p>Les quantités par taille, couleur et pointure seront affichées ici.</p>
+</section>
+<section id="livraison">
+<h2>Livraisons et expéditions</h2>
+<p>Suivi des livraisons à domicile et des expéditions partout en Côte d'Ivoire.</p>
+</section>
+</main>
+</body>
+</html>
