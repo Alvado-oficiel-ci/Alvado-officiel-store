@@ -3,12 +3,10 @@ import { verifySession } from "./admin-session.js";
 
 export async function onRequestPost({ request, env }) {
   try {
+    // Vérifier la session administrateur
     const cookie = request.headers.get("Cookie") || "";
-    const token = cookie
-      .split(";")
-      .map(item => item.trim())
-      .find(item => item.startsWith("alvado_admin="))
-      ?.split("=")[1];
+    const match = cookie.match(/(?:^|;\s*)alvado_admin=([^;]+)/);
+    const token = match ? match[1] : null;
 
     if (!token || !env.ADMIN_PASSWORD ||
         !(await verifySession(token, env.ADMIN_PASSWORD))) {
@@ -23,10 +21,15 @@ export async function onRequestPost({ request, env }) {
     const nom = String(data.name || "").trim();
     const description = String(data.description || "").trim();
     const prix = Number(data.price);
+
     const prixPromo = data.promotional_price
       ? Number(data.promotional_price)
       : null;
-    const disponibilite = String(data.availability || "sur_commande").trim();
+
+    const disponibilite = String(
+      data.availability || "sur_commande"
+    ).trim();
+
     const image = String(data.image_url || "").trim();
     const categorie = String(data.category || "").trim();
 
@@ -38,7 +41,8 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (prixPromo !== null &&
-        (!Number.isFinite(prixPromo) || prixPromo <= 0 || prixPromo > prix)) {
+        (!Number.isFinite(prixPromo) ||
+         prixPromo <= 0 || prixPromo > prix)) {
       return Response.json({
         success: false,
         message: "Prix promotionnel invalide"
