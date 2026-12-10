@@ -1,9 +1,10 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ALVADO OFFICIEL STORE</title>
 <style>
 *{box-sizing:border-box}
@@ -11,17 +12,23 @@ body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
 header{background:#f36b21;color:white;padding:20px;text-align:center}
 header h1{margin:5px;font-size:25px}
 nav{background:#222;padding:14px;text-align:center}
-nav a{color:white;text-decoration:none;margin:10px}
-.hero{background:#39251b;color:white;padding:55px 20px;text-align:center}
-.hero h2{font-size:30px}
+nav a{color:white;text-decoration:none;margin:8px;display:inline-block}
+.hero{background:#39251b;color:white;padding:45px 20px;text-align:center}
+.hero h2{font-size:27px}
 button{background:#f36b21;color:white;border:0;padding:12px 18px;border-radius:6px;cursor:pointer}
-main{max-width:1000px;margin:auto;padding:20px}
+button:disabled{opacity:.5}
+main{max-width:1100px;margin:auto;padding:18px}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.product,.panel{background:white;padding:18px;border-radius:10px}
-.photo{background:#fff0e6;padding:35px;text-align:center;font-size:45px}
+.product,.panel{background:white;padding:18px;border-radius:10px;margin-bottom:15px}
+.photo{width:100%;height:190px;object-fit:contain;background:#fff0e6;border-radius:8px}
 .price{color:#e65e15;font-weight:bold;font-size:20px}
+.old-price{text-decoration:line-through;color:#888}
 input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:6px}
+label{display:block;margin-top:10px;font-weight:bold}
+.cart-line{border-bottom:1px solid #ddd;padding:12px 0}
+.notice{padding:12px;background:#fff0e6;border-radius:8px;margin:10px 0}
 footer{text-align:center;padding:25px;background:#222;color:white;margin-top:30px}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -29,45 +36,306 @@ footer{text-align:center;padding:25px;background:#222;color:white;margin-top:30p
 <h1>ALVADO OFFICIEL STORE</h1>
 <p>Votre boutique de chaussures et vêtements</p>
 </header>
+
 <nav>
 <a href="#boutique">Boutique</a>
+<a href="#panier">Panier (<span id="cartCount">0</span>)</a>
 <a href="#livraison">Livraison</a>
 <a href="#contact">Contact</a>
 </nav>
+
 <section class="hero">
 <h2>Bienvenue chez ALVADO OFFICIEL STORE</h2>
 <p>Découvrez nos chaussures et vêtements.</p>
 <a href="#boutique"><button>Découvrir la boutique</button></a>
 </section>
+
 <main>
 <h2 id="boutique">Notre boutique</h2>
-<div class="products">
-<div class="product">
-<div class="photo">👟</div>
-<h3>Chaussures tendance</h3>
-<p class="price">18 000 FCFA</p>
-<p>Disponible sur confirmation du stock.</p>
+<p>Choisissez vos articles et ajoutez-les au panier.</p>
+<div id="products" class="products">
+<p>Chargement des produits...</p>
 </div>
-<div class="product">
-<div class="photo">👕</div>
-<h3>Vêtements élégants</h3>
-<p class="price">15 000 FCFA</p>
-<p>Disponible sur confirmation du stock.</p>
+
+<section class="panel" id="panier">
+<h2>Mon panier</h2>
+<div id="cartItems">Votre panier est vide.</div>
+<h3>Total articles : <span id="cartTotal">0</span> FCFA</h3>
+</section>
+
+<section class="panel" id="commande">
+<h2>Finaliser ma commande</h2>
+<form id="orderForm">
+<label>Nom complet</label>
+<input name="name" required placeholder="Votre nom">
+
+<label>Téléphone</label>
+<input name="phone" required type="tel" placeholder="Votre numéro">
+
+<label>Adresse complète</label>
+<input name="address" required placeholder="Quartier, rue, repère">
+
+<label>Commune ou ville</label>
+<select name="commune" id="commune" required>
+<option value="">Choisir votre commune</option>
+<option>Abobo</option>
+<option>Anyama</option>
+<option>Adjamé</option>
+<option>Attécoubé</option>
+<option>Plateau</option>
+<option>Cocody</option>
+<option>Yopougon</option>
+<option>Treichville</option>
+<option>Marcory</option>
+<option>Koumassi</option>
+<option>Port-Bouët</option>
+<option>Bingerville</option>
+<option>Songon</option>
+<option>Attinguié</option>
+<option>Grand-Bassam</option>
+</select>
+
+<label>Mode de livraison</label>
+<select name="delivery_type" id="deliveryType" required>
+<option value="domicile">Livraison à domicile</option>
+<option value="expedition">Expédition partout en Côte d'Ivoire</option>
+</select>
+
+<div class="notice" id="deliveryInfo">
+Les frais seront calculés selon votre commune.
 </div>
-</div>
+
+<button type="submit" id="orderButton">Envoyer ma commande</button>
+</form>
+<div id="orderMessage" class="notice hidden"></div>
+</section>
+
 <section class="panel" id="livraison">
 <h2>Livraison</h2>
-<p>Livraison à domicile à Abidjan : 1 500 FCFA ou 2 000 FCFA selon la commune. Grand-Bassam : 3 000 FCFA.</p>
-<p>Expédition partout en Côte d'Ivoire à partir de 2 000 FCFA.</p>
-<p>Délai indicatif : 24 à 48 heures à domicile, jusqu'à 72 heures en expédition.</p>
+<p>Abidjan : 1 500 FCFA ou 2 000 FCFA selon la commune.</p>
+<p>Grand-Bassam : 3 000 FCFA.</p>
+<p>Expédition partout en Côte d'Ivoire : à partir de 2 000 FCFA.</p>
+<p>Délai : 24 à 48 heures à domicile, jusqu'à 72 heures en expédition.</p>
+<p>Les expéditions sont réglées par Wave avant envoi.</p>
 </section>
+
 <section class="panel" id="contact">
 <h2>Contact</h2>
 <p>WhatsApp : 0574700463</p>
 <p>Wave : 0574700463</p>
-<p>Les commandes devront être effectuées sur notre site.</p>
+<p>Les commandes se font directement sur notre site.</p>
 </section>
 </main>
+
 <footer>© 2026 ALVADO OFFICIEL STORE</footer>
+
+<script>
+let products = [];
+let cart = [];
+
+const prices = {
+  "Abobo":1500,"Anyama":1500,"Adjamé":1500,
+  "Attécoubé":1500,"Plateau":1500,"Cocody":1500,
+  "Yopougon":1500,"Treichville":2000,"Marcory":2000,
+  "Koumassi":2000,"Port-Bouët":2000,"Bingerville":2000,
+  "Songon":2000,"Attinguié":2000,"Grand-Bassam":3000
+};
+
+function money(value){
+  return Number(value).toLocaleString("fr-FR");
+}
+
+async function loadProducts(){
+  const container = document.getElementById("products");
+  try{
+    const response = await fetch("/api/products");
+    const data = await response.json();
+
+    if(!response.ok || !data.success) throw new Error("Chargement impossible");
+
+    products = data.products || [];
+
+    if(products.length === 0){
+      container.innerHTML = "<p>Aucun produit disponible pour le moment.</p>";
+      return;
+    }
+
+    container.innerHTML = products.map(product => {
+      const price = Number(product.promotional_price) > 0
+        ? Number(product.promotional_price)
+        : Number(product.price);
+
+      const image = product.image_url
+        ? `<img class="photo" src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}">`
+        : `<div class="photo" style="display:grid;place-items:center;font-size:55px">🛍️</div>`;
+
+      return `
+        <article class="product">
+          ${image}
+          <h3>${escapeHtml(product.name)}</h3>
+          <p>${escapeHtml(product.description || "")}</p>
+          ${Number(product.promotional_price) > 0
+            ? `<p class="old-price">${money(product.price)} FCFA</p>`
+            : ""}
+          <p class="price">${money(price)} FCFA</p>
+          <p>${product.availability === "sur_commande"
+            ? "Sur commande, sous confirmation du stock."
+            : "Disponible, sous réserve du stock."}</p>
+          <label>Quantité</label>
+          <input id="qty-${Number(product.id)}" type="number" min="1" max="100" value="1">
+          <button type="button" onclick="addToCart(${Number(product.id)})">
+            Ajouter au panier
+          </button>
+        </article>`;
+    }).join("");
+  }catch(error){
+    container.innerHTML = "<p>Impossible de charger les produits. Réessayez plus tard.</p>";
+  }
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+function addToCart(id){
+  const product = products.find(p => Number(p.id) === id);
+  const quantity = Number(document.getElementById("qty-"+id).value);
+
+  if(!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 100){
+    alert("Veuillez choisir une quantité valide.");
+    return;
+  }
+
+  const existing = cart.find(item => item.product_id === id);
+  if(existing){
+    existing.quantity += quantity;
+  }else{
+    cart.push({product_id:id,quantity:quantity});
+  }
+  renderCart();
+  location.hash = "panier";
+}
+
+function renderCart(){
+  const container = document.getElementById("cartItems");
+  let total = 0;
+  let count = 0;
+
+  if(cart.length === 0){
+    container.innerHTML = "Votre panier est vide.";
+  }else{
+    container.innerHTML = cart.map(item => {
+      const product = products.find(p => Number(p.id) === item.product_id);
+      if(!product) return "";
+
+      const price = Number(product.promotional_price) > 0
+        ? Number(product.promotional_price)
+        : Number(product.price);
+
+      total += price * item.quantity;
+      count += item.quantity;
+
+      return `<div class="cart-line">
+        <strong>${escapeHtml(product.name)}</strong><br>
+        ${money(price)} FCFA × ${item.quantity}
+        <button type="button" onclick="changeQuantity(${item.product_id},-1)">−</button>
+        <button type="button" onclick="changeQuantity(${item.product_id},1)">+</button>
+        <button type="button" onclick="removeItem(${item.product_id})">Retirer</button>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("cartTotal").textContent = money(total);
+  document.getElementById("cartCount").textContent = count;
+}
+
+function changeQuantity(id,change){
+  const item = cart.find(p => p.product_id === id);
+  if(!item) return;
+  item.quantity += change;
+  if(item.quantity <= 0) removeItem(id);
+  else renderCart();
+}
+
+function removeItem(id){
+  cart = cart.filter(item => item.product_id !== id);
+  renderCart();
+}
+
+function updateDeliveryInfo(){
+  const type = document.getElementById("deliveryType").value;
+  const commune = document.getElementById("commune").value;
+  const info = document.getElementById("deliveryInfo");
+
+  if(type === "expedition"){
+    info.textContent = "Expédition : frais à partir de 2 000 FCFA. Paiement Wave avant expédition.";
+  }else if(prices[commune]){
+    info.textContent = "Frais de livraison : "+money(prices[commune])+" FCFA. Délai indicatif : 24 à 48 heures.";
+  }else{
+    info.textContent = "Choisissez votre commune pour connaître les frais de livraison.";
+  }
+}
+
+document.getElementById("commune").addEventListener("change",updateDeliveryInfo);
+document.getElementById("deliveryType").addEventListener("change",updateDeliveryInfo);
+
+document.getElementById("orderForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+
+  if(cart.length === 0){
+    alert("Votre panier est vide.");
+    return;
+  }
+
+  const button = document.getElementById("orderButton");
+  const message = document.getElementById("orderMessage");
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+  message.classList.add("hidden");
+
+  try{
+    const form = new FormData(this);
+    const payload = Object.fromEntries(form.entries());
+    payload.items = cart;
+
+    const response = await fetch("/api/orders",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if(!response.ok || !result.success){
+      throw new Error(result.message || "Commande non enregistrée.");
+    }
+
+    message.classList.remove("hidden");
+    message.textContent =
+      "Commande enregistrée ! Numéro : "+result.order_number+
+      ". Total : "+money(result.total)+" FCFA. "+
+      (result.payment_method === "wave"
+        ? "Veuillez attendre les instructions de paiement Wave avant l'expédition."
+        : "Le paiement sera effectué à la livraison.");
+
+    cart = [];
+    renderCart();
+    this.reset();
+    updateDeliveryInfo();
+
+  }catch(error){
+    message.classList.remove("hidden");
+    message.textContent = error.message;
+  }finally{
+    button.disabled = false;
+    button.textContent = "Envoyer ma commande";
+  }
+});
+
+loadProducts();
+</script>
 </body>
 </html>
