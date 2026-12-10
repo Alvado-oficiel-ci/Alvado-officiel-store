@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -26,6 +25,7 @@ button:disabled{opacity:.6}
 .ok{background:#e0f5e5;color:#17652a}
 .error{background:#ffe3e3;color:#a00000}
 small{color:#666}
+.category-item{padding:10px;border-bottom:1px solid #ddd}
 </style>
 </head>
 <body>
@@ -37,6 +37,7 @@ small{color:#666}
 
 <nav>
 <a href="/admin/dashboard.html">Tableau de bord</a>
+<a href="#categories">Catégories</a>
 <a href="#produits">Produits</a>
 <a href="#ajouter">Ajouter un produit</a>
 <a href="/">Voir la boutique</a>
@@ -55,6 +56,20 @@ small{color:#666}
 <p><small>Les commandes, stocks et ventes seront activés dans les prochaines étapes.</small></p>
 </section>
 
+<section class="card" id="categories">
+<h2>Gestion des catégories</h2>
+<div id="categoryMessage" class="message"></div>
+
+<form id="categoryForm">
+<label>Nouvelle catégorie</label>
+<input name="name" required placeholder="Exemple : Sacs">
+<button type="submit" id="categoryButton">Ajouter la catégorie</button>
+</form>
+
+<h3>Catégories enregistrées</h3>
+<div id="categoriesList">Chargement des catégories...</div>
+</section>
+
 <section class="card" id="ajouter">
 <h2>Ajouter un produit</h2>
 <div id="message" class="message"></div>
@@ -67,10 +82,8 @@ small{color:#666}
 <textarea name="description" rows="3" placeholder="Description du produit"></textarea>
 
 <label>Catégorie</label>
-<select name="category">
-<option value="">Sans catégorie pour le moment</option>
-<option value="Chaussures">Chaussures</option>
-<option value="Vêtements">Vêtements</option>
+<select name="category" id="productCategory">
+<option value="">Chargement des catégories...</option>
 </select>
 
 <label>Prix en FCFA *</label>
@@ -95,7 +108,7 @@ small{color:#666}
 <section class="card" id="produits">
 <h2>Produits de la boutique</h2>
 <div id="productsList">Chargement des produits...</div>
-<button type="button" onclick="loadProducts()">Actualiser la liste</button>
+<button type="button" id="refreshButton">Actualiser la liste</button>
 </section>
 
 </main>
@@ -105,11 +118,113 @@ const form = document.getElementById("productForm");
 const message = document.getElementById("message");
 const saveButton = document.getElementById("saveButton");
 
+const categoryForm = document.getElementById("categoryForm");
+const categoryMessage = document.getElementById("categoryMessage");
+const categoryButton = document.getElementById("categoryButton");
+const categoriesList = document.getElementById("categoriesList");
+const productCategory = document.getElementById("productCategory");
+
 function showMessage(text, success) {
   message.textContent = text;
   message.className = "message " + (success ? "ok" : "error");
   message.style.display = "block";
 }
+
+function showCategoryMessage(text, success) {
+  categoryMessage.textContent = text;
+  categoryMessage.className = "message " + (success ? "ok" : "error");
+  categoryMessage.style.display = "block";
+}
+
+async function loadCategories(selectedName = "") {
+  categoriesList.textContent = "Chargement des catégories...";
+  productCategory.replaceChildren();
+
+  try {
+    const response = await fetch("/api/admin/categories", {
+      credentials: "same-origin"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Erreur de chargement");
+    }
+
+    const categories = data.categories || [];
+
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "Sans catégorie";
+    productCategory.appendChild(emptyOption);
+
+    categoriesList.replaceChildren();
+
+    if (categories.length === 0) {
+      categoriesList.textContent = "Aucune catégorie enregistrée.";
+    } else {
+      categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category.name;
+        option.textContent = category.name;
+        productCategory.appendChild(option);
+
+        const item = document.createElement("div");
+        item.className = "category-item";
+        item.textContent = category.name;
+        categoriesList.appendChild(item);
+      });
+    }
+
+    if (selectedName) {
+      productCategory.value = selectedName;
+    }
+
+  } catch (error) {
+    categoriesList.textContent = "Impossible de charger les catégories : " + error.message;
+    productCategory.replaceChildren();
+
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Catégories indisponibles";
+    productCategory.appendChild(option);
+  }
+}
+
+categoryForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  categoryButton.disabled = true;
+  categoryButton.textContent = "Ajout en cours...";
+  categoryMessage.style.display = "none";
+
+  const name = String(new FormData(categoryForm).get("name") || "").trim();
+
+  try {
+    const response = await fetch("/api/admin/categories", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({name: name})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Ajout impossible");
+    }
+
+    showCategoryMessage("Catégorie ajoutée avec succès !", true);
+    categoryForm.reset();
+    await loadCategories(name);
+
+  } catch (error) {
+    showCategoryMessage(error.message, false);
+  } finally {
+    categoryButton.disabled = false;
+    categoryButton.textContent = "Ajouter la catégorie";
+  }
+});
 
 async function loadProducts() {
   const list = document.getElementById("productsList");
@@ -131,7 +246,7 @@ async function loadProducts() {
       return;
     }
 
-    list.innerHTML = "";
+    list.replaceChildren();
 
     products.forEach(product => {
       const item = document.createElement("div");
@@ -168,6 +283,7 @@ async function loadProducts() {
 
 form.addEventListener("submit", async function(event) {
   event.preventDefault();
+
   saveButton.disabled = true;
   saveButton.textContent = "Enregistrement...";
   message.style.display = "none";
@@ -203,9 +319,11 @@ form.addEventListener("submit", async function(event) {
   }
 });
 
+document.getElementById("refreshButton").addEventListener("click", loadProducts);
+
+loadCategories();
 loadProducts();
 </script>
 
 </body>
 </html>
-
