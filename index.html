@@ -46,6 +46,19 @@ label{display:block;margin-top:10px;font-weight:700;font-size:13px}
 .cart-line{border-bottom:1px solid #eee;padding:12px 0}
 .notice{padding:13px;background:#fff3e9;border:1px solid #ffdfc9;border-radius:8px;margin:10px 0;line-height:1.5}
 footer{text-align:center;padding:28px;background:#202124;color:white;margin-top:30px}
+.flash-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:26px 0}
+.flash-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.flash-head h2{margin:5px 0;font-size:22px}.flash-head p{margin:0;color:var(--muted);font-size:13px}
+.flash-head a{color:var(--orange);font-weight:800;text-decoration:none;font-size:13px}
+.eyebrow{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:1.5px}
+.shop-tools{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 18px}
+.shop-tools input{margin:0 0 10px}
+.category-filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.filter-chip{background:#f3f4f5;color:#34383c;border:1px solid #e8eaed;border-radius:30px;padding:9px 14px;white-space:nowrap;font-size:12px}
+.filter-chip.active{background:#fff0e7;color:#d95613;border-color:#ffc7a7}
+.product .discount{position:absolute;top:24px;left:24px;background:#d93025;color:white;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:900}
+.product .category-tag{font-size:11px;color:#7a8188;text-transform:uppercase;letter-spacing:.5px}
+.product .stock-note{font-size:12px;color:#55745a}
 .hidden{display:none}
 @media(max-width:650px){header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}.header-actions a{flex:1;text-align:center}.trust-strip{grid-template-columns:1fr;padding:0 12px}main{padding:10px 12px}.hero{margin:12px;border-radius:12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:10px}.photo{height:145px}.product h3{font-size:13px}.product button{width:100%;padding:10px 6px;font-size:12px}}
 </style>
@@ -78,7 +91,15 @@ footer{text-align:center;padding:28px;background:#202124;color:white;margin-top:
 </div>
 
 <main>
-<div class="section-heading"><div><h2 id="boutique">Nos articles</h2><p>Parcourez la sélection ALVADO et ajoutez vos favoris au panier.</p></div></div>
+<section class="flash-wrap" id="promotions">
+  <div class="flash-head"><div><span class="eyebrow">SÉLECTION ALVADO</span><h2>⚡ Les offres du moment</h2><p>Les prix promotionnels sont affichés directement sur les articles.</p></div><a href="#boutique">Voir la boutique ↓</a></div>
+  <div id="promoProducts" class="products"><p>Chargement des offres...</p></div>
+</section>
+<div class="section-heading"><div><h2 id="boutique">La boutique</h2><p>Recherchez un article ou choisissez une catégorie.</p></div></div>
+<div class="shop-tools">
+  <input id="productSearch" type="search" placeholder="🔎 Rechercher chaussures, vêtements..." aria-label="Rechercher un produit">
+  <div id="categoryFilters" class="category-filters"><button type="button" class="filter-chip active" data-category="">Tout voir</button></div>
+</div>
 <div id="products" class="products">
 <p>Chargement des produits...</p>
 </div>
@@ -159,6 +180,8 @@ Les frais seront calculés selon votre commune.
 
 <script>
 let products = [];
+let categories = [];
+let selectedCategory = "";
 let cart = [];
 
 const prices = {
@@ -176,50 +199,80 @@ function money(value){
 async function loadProducts(){
   const container = document.getElementById("products");
   try{
-    const response = await fetch("/api/products");
-    const data = await response.json();
-
-    if(!response.ok || !data.success) throw new Error("Chargement impossible");
-
+    const [productResponse, categoryResponse] = await Promise.all([
+      fetch("/api/products"), fetch("/api/categories")
+    ]);
+    const data = await productResponse.json();
+    const categoryData = await categoryResponse.json();
+    if(!productResponse.ok || !data.success) throw new Error("Chargement impossible");
     products = data.products || [];
-
-    if(products.length === 0){
-      container.innerHTML = "<p>Aucun produit disponible pour le moment.</p>";
-      return;
-    }
-
-    container.innerHTML = products.map(product => {
-      const price = Number(product.promotional_price) > 0
-        ? Number(product.promotional_price)
-        : Number(product.price);
-
-      const image = product.image_url
-        ? `<img class="photo" src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}">`
-        : `<div class="photo" style="display:grid;place-items:center;font-size:55px">🛍️</div>`;
-
-      return `
-        <article class="product">
-          ${image}
-          <h3>${escapeHtml(product.name)}</h3>
-          <p>${escapeHtml(product.description || "")}</p>
-          ${Number(product.promotional_price) > 0
-            ? `<p class="old-price">${money(product.price)} FCFA</p>`
-            : ""}
-          <p class="price">${money(price)} FCFA</p>
-          <p>${product.availability === "sur_commande"
-            ? "Sur commande, sous confirmation du stock."
-            : "Disponible, sous réserve du stock."}</p>
-          <label>Quantité</label>
-          <input id="qty-${Number(product.id)}" type="number" min="1" max="100" value="1">
-          <button type="button" onclick="addToCart(${Number(product.id)})">
-            Ajouter au panier
-          </button>
-        </article>`;
-    }).join("");
+    categories = categoryData.success ? (categoryData.categories || []) : [];
+    renderCategoryFilters();
+    renderProductGrids();
   }catch(error){
     container.innerHTML = "<p>Impossible de charger les produits. Réessayez plus tard.</p>";
+    document.getElementById("promoProducts").innerHTML = "";
   }
 }
+
+function productCard(product){
+  const price = Number(product.promotional_price) > 0 ? Number(product.promotional_price) : Number(product.price);
+  const hasPromo = Number(product.promotional_price) > 0 && Number(product.promotional_price) < Number(product.price);
+  const discount = hasPromo ? Math.round((1-price/Number(product.price))*100) : 0;
+  const image = product.image_url
+    ? `<img class="photo" src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy">`
+    : `<div class="photo" style="display:grid;place-items:center;font-size:55px">🛍️</div>`;
+  return `
+    <article class="product">
+      ${discount ? `<span class="discount">-${discount}%</span>` : ""}
+      ${image}
+      <p class="category-tag">${escapeHtml(product.category || "ALVADO")}</p>
+      <h3>${escapeHtml(product.name)}</h3>
+      <p>${escapeHtml(product.description || "")}</p>
+      ${hasPromo ? `<p class="old-price">${money(product.price)} FCFA</p>` : ""}
+      <p class="price">${money(price)} FCFA</p>
+      <p class="stock-note">${product.availability === "sur_commande" ? "Sur commande · stock à confirmer" : "Disponible · sous réserve du stock"}</p>
+      <label>Quantité</label>
+      <input id="qty-${Number(product.id)}" type="number" min="1" max="100" value="1">
+      <button type="button" onclick="addToCart(${Number(product.id)})">Ajouter au panier</button>
+    </article>`;
+}
+
+function renderCategoryFilters(){
+  const container = document.getElementById("categoryFilters");
+  const names = [...new Set(categories.map(c => c.name).filter(Boolean))];
+  container.innerHTML = [""].concat(names).map(name =>
+    `<button type="button" class="filter-chip ${selectedCategory===name?"active":""}" data-category="${escapeHtml(name)}">${name ? escapeHtml(name) : "Tout voir"}</button>`
+  ).join("");
+  container.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedCategory = button.dataset.category || "";
+      renderCategoryFilters();
+      renderProductGrids();
+    });
+  });
+}
+
+function renderProductGrids(){
+  const search = document.getElementById("productSearch").value.trim().toLocaleLowerCase("fr");
+  const filtered = products.filter(product => {
+    const matchesCategory = !selectedCategory || product.category === selectedCategory;
+    const haystack = [product.name, product.description, product.category].join(" ").toLocaleLowerCase("fr");
+    return matchesCategory && haystack.includes(search);
+  });
+  document.getElementById("products").innerHTML = filtered.length
+    ? filtered.map(productCard).join("")
+    : "<p>Aucun article ne correspond à votre recherche.</p>";
+  const promos = products.filter(product =>
+    Number(product.promotional_price) > 0 &&
+    Number(product.promotional_price) < Number(product.price)
+  );
+  document.getElementById("promoProducts").innerHTML = promos.length
+    ? promos.slice(0,4).map(productCard).join("")
+    : "<p>Les prochaines offres seront affichées ici.</p>";
+}
+
+document.getElementById("productSearch").addEventListener("input", renderProductGrids);
 
 function escapeHtml(value){
   return String(value).replace(/[&<>"']/g, char => ({
