@@ -120,10 +120,12 @@ Les frais seront calculés selon votre commune.
 </section>
 
 <section class="panel" id="contact">
-<h2>Contact</h2>
-<p>WhatsApp : 0574700463</p>
-<p>Wave : 0574700463</p>
-<p>Les commandes se font directement sur notre site.</p>
+<h2>Paiement Wave et contact</h2>
+<p><strong>Numéro du compte Wave ALVADO :</strong> 0554274376</p>
+<p>Pour une expédition, attendez la confirmation de votre commande, puis effectuez le paiement Wave au numéro indiqué ci-dessus.</p>
+<p><strong>Important :</strong> la commande reste enregistrée sur le site. La preuve de paiement doit être transmise dans l'espace de commande du site dès que cette fonction est activée. Ne transmettez pas votre reçu par WhatsApp.</p>
+<p><strong>WhatsApp (contact uniquement) :</strong> <a href="https://wa.me/225574700463" target="_blank" rel="noopener noreferrer">0574700463</a></p>
+<p>Les commandes et leur suivi se font directement sur notre site.</p>
 </section>
 </main>
 
@@ -318,7 +320,7 @@ document.getElementById("orderForm").addEventListener("submit",async function(ev
       "Commande enregistrée ! Numéro : "+result.order_number+
       ". Total : "+money(result.total)+" FCFA. "+
       (result.payment_method === "wave"
-        ? "Veuillez attendre les instructions de paiement Wave avant l'expédition."
+        ? "Votre commande est enregistrée. Après confirmation par ALVADO, effectuez le paiement Wave au 0554274376. Ne payez pas avant confirmation."
         : "Le paiement sera effectué à la livraison.");
 
     cart = [];
