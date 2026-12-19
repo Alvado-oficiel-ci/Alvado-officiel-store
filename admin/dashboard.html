@@ -31,7 +31,7 @@ button{background:#111;color:white;border:0;padding:12px 16px;border-radius:6px;
 .template-card img{width:100%;height:110px;object-fit:cover;border-radius:6px}
 .template-card strong{display:block;font-size:13px;margin:7px 0}
 .template-card button{width:100%;font-size:12px;padding:9px 6px;margin-top:5px}
-.hint{background:#fff8e8;border:1px solid #f0dfb5;padding:10px;border-radius:7px;font-size:13px}
+.hint{background:#fff8e8;border:1px solid #f0dfb5;padding:10px;border-radius:7px;font-size:13px}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-top:12px}.gallery-thumb{border:2px solid #ddd;border-radius:8px;padding:5px;background:#fff;cursor:pointer}.gallery-thumb.selected{border-color:#111}.gallery-thumb img{width:100%;height:100px;object-fit:cover;border-radius:5px}.gallery-thumb small{display:block;overflow-wrap:anywhere;font-size:11px}.gallery-actions{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -112,8 +112,14 @@ button{background:#111;color:white;border:0;padding:12px 16px;border-radius:6px;
 <option value="sur_commande">Sur commande</option>
 </select>
 
-<label for="productImage">Adresse de l'image</label>
-<input id="productImage" type="url" placeholder="https://...">
+<label>Images de la galerie du téléphone</label>
+<p class="muted">Sélectionne jusqu'à 20 photos en une fois. Elles seront enregistrées dans la bibliothèque de la boutique. Choisis ensuite la photo principale du produit.</p>
+<input id="galleryFiles" type="file" accept="image/*" multiple>
+<p id="galleryMessage" class="message">Aucune nouvelle image sélectionnée.</p>
+<div class="gallery-actions"><button id="uploadGallery" type="button">Envoyer les images sélectionnées</button><button id="refreshGallery" type="button">Actualiser la galerie</button></div>
+<div id="galleryList" class="gallery-grid"></div>
+<label for="productImage">Image principale sélectionnée</label>
+<input id="productImage" type="url" placeholder="Sélectionne une image dans la galerie" readonly>
 
 <button type="submit">Enregistrer le produit</button>
 </form>
@@ -176,6 +182,40 @@ async function prepareModel(event){
   el("produits").scrollIntoView({behavior:"smooth"});
 }
 
+
+
+let galleryItems = [];
+function renderGallery(){
+  const box=el("galleryList"); box.innerHTML="";
+  if(!galleryItems.length){box.textContent="La galerie est vide.";return;}
+  galleryItems.forEach(item=>{
+    const b=document.createElement("button"); b.type="button";
+    b.className="gallery-thumb"+(el("productImage").value===item.url?" selected":"");
+    const img=document.createElement("img"); img.src=item.url; img.alt=item.name||"Image";
+    const name=document.createElement("small"); name.textContent=item.name||"Image";
+    b.append(img,name);
+    b.addEventListener("click",()=>{el("productImage").value=item.url;renderGallery();el("galleryMessage").textContent="Photo principale sélectionnée.";});
+    box.appendChild(b);
+  });
+}
+async function loadGallery(){
+  try{const d=await api("/api/admin-images");galleryItems=d.images||[];renderGallery();}
+  catch(e){el("galleryMessage").textContent=e.message+" Vérifie le stockage R2 PRODUCT_IMAGES dans Cloudflare.";}
+}
+async function uploadGallery(){
+  const files=Array.from(el("galleryFiles").files||[]);
+  if(!files.length){el("galleryMessage").textContent="Choisis d'abord des photos dans ton téléphone.";return;}
+  if(files.length>20){el("galleryMessage").textContent="20 images maximum par envoi.";return;}
+  if(files.some(f=>!f.type.startsWith("image/")||f.size>8*1024*1024)){el("galleryMessage").textContent="Images uniquement, 8 Mo maximum par photo.";return;}
+  const data=new FormData();files.forEach(f=>data.append("images",f));
+  el("galleryMessage").textContent="Envoi de "+files.length+" image(s)...";
+  try{
+    const r=await fetch("/api/admin-images",{method:"POST",credentials:"same-origin",body:data});
+    const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.message||"Envoi impossible.");
+    el("galleryFiles").value="";el("galleryMessage").textContent=d.images.length+" image(s) ajoutée(s). Appuie sur une photo pour la choisir.";
+    await loadGallery();
+  }catch(e){el("galleryMessage").textContent=e.message;}
+}
 
 function money(value){
   return Number(value || 0).toLocaleString("fr-FR") + " FCFA";
@@ -401,6 +441,8 @@ el("productForm").addEventListener("submit", async event => {
 });
 
 el("refreshProducts").addEventListener("click",loadProducts);
+el("uploadGallery").addEventListener("click",uploadGallery);
+el("refreshGallery").addEventListener("click",loadGallery);
 el("refreshOrders").addEventListener("click",loadOrders);
 
 async function startDashboard(){
@@ -410,7 +452,8 @@ async function startDashboard(){
   await Promise.all([
     loadCategories(),
     loadProducts(),
-    loadOrders()
+    loadOrders(),
+    loadGallery()
   ]);
 
   el("dashboardMessage").textContent =
