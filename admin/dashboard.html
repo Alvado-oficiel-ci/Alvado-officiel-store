@@ -26,6 +26,12 @@ button{background:#111;color:white;border:0;padding:12px 16px;border-radius:6px;
 .order-total{font-size:18px;font-weight:bold}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 @media(max-width:600px){main{padding:10px}}
+.template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.template-card{border:1px solid #ddd;border-radius:8px;padding:9px;background:#fff}
+.template-card img{width:100%;height:110px;object-fit:cover;border-radius:6px}
+.template-card strong{display:block;font-size:13px;margin:7px 0}
+.template-card button{width:100%;font-size:12px;padding:9px 6px;margin-top:5px}
+.hint{background:#fff8e8;border:1px solid #f0dfb5;padding:10px;border-radius:7px;font-size:13px}
 </style>
 </head>
 <body>
@@ -38,6 +44,7 @@ button{background:#111;color:white;border:0;padding:12px 16px;border-radius:6px;
 <nav>
 <a href="#tableau">Tableau de bord</a>
 <a href="#categories">Catégories</a>
+<a href="#modeles">16 modèles</a>
 <a href="#produits">Produits</a>
 <a href="#commandes">Commandes</a>
 </nav>
@@ -65,8 +72,16 @@ button{background:#111;color:white;border:0;padding:12px 16px;border-radius:6px;
 <div id="categoriesList"></div>
 </section>
 
+<section id="modeles">
+<h2>Préparer les 16 modèles de la boutique</h2>
+<p class="muted">Choisis un modèle pour remplir automatiquement le formulaire. Tu devras saisir son vrai prix avant de l'enregistrer. Aucun prix ni stock n'est inventé.</p>
+<div id="modelTemplates" class="template-grid"></div>
+<p id="templateMessage" class="message">Sélectionne un modèle pour commencer.</p>
+</section>
+
 <section id="produits">
 <h2>Ajouter un produit</h2>
+<p class="hint">Pour chaque modèle préparé : indique le prix réel avant enregistrement. La disponibilité est mise sur « Sur commande » par sécurité ; tu pourras la modifier après vérification du stock.</p>
 <form id="productForm">
 
 <label for="productName">Nom du produit</label>
@@ -125,6 +140,42 @@ button{background:#111;color:white;border:0;padding:12px 16px;border-radius:6px;
 
 <script>
 const el = id => document.getElementById(id);
+const modelTemplates = [["Basket urbaine rouge","Chaussures","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop&q=85"],["Basket tendance","Chaussures","https://images.unsplash.com/photo-1549298916-b41d501d3772?w=700&auto=format&fit=crop&q=85"],["Sneakers modernes","Chaussures","https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=700&auto=format&fit=crop&q=85"],["Basket sport","Chaussures","https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=700&auto=format&fit=crop&q=85"],["Chaussure casual","Chaussures","https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=700&auto=format&fit=crop&q=85"],["Basket premium","Chaussures","https://images.unsplash.com/photo-1552346154-21d32810aba3?w=700&auto=format&fit=crop&q=85"],["Chaussures élégantes","Chaussures","https://images.unsplash.com/photo-1595341888016-a392ef81b7de?w=700&auto=format&fit=crop&q=85"],["Style cuir classique","Chaussures","https://images.unsplash.com/photo-1520256862855-998c1a4a5a2?w=700&auto=format&fit=crop&q=85"],["Chemise élégante","Vêtements","https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=700&auto=format&fit=crop&q=85"],["Chemise habillée","Vêtements","https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=700&auto=format&fit=crop&q=85"],["Ensemble moderne","Vêtements","https://images.unsplash.com/photo-1627225924765-552d49cf47ad?w=700&auto=format&fit=crop&q=85"],["T-shirt essentiel","Vêtements","https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=700&auto=format&fit=crop&q=85"],["Montre classique","Montres & accessoires","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=85"],["Montre élégante","Montres & accessoires","https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=700&auto=format&fit=crop&q=85"],["Montre moderne","Montres & accessoires","https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=700&auto=format&fit=crop&q=85"],["Chaussure habillée","Chaussures","https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=700&auto=format&fit=crop&q=85"]];
+
+function renderModelTemplates(){
+  const box = el("modelTemplates");
+  if(!box) return;
+  box.innerHTML = modelTemplates.map((m,i) => '<article class="template-card"><img src="'+m[2]+'" alt="'+m[0]+'" loading="lazy"><strong>'+m[0]+'</strong><small>'+m[1]+'</small><button type="button" data-model-index="'+i+'">Préparer ce modèle</button></article>').join("");
+  box.addEventListener("click", prepareModel);
+}
+
+async function prepareModel(event){
+  const button = event.target.closest("[data-model-index]");
+  if(!button) return;
+  const model = modelTemplates[Number(button.dataset.modelIndex)];
+  el("productName").value = model[0];
+  el("productDescription").value = "Modèle de la collection ALVADO.";
+  el("productImage").value = model[2];
+  el("productPrice").value = "";
+  el("productPromo").value = "";
+  el("productAvailability").value = "sur_commande";
+  let option = [...el("productCategory").options].find(o => o.value === model[1]);
+  if(!option){
+    try{
+      await api("/api/admin/categories",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:model[1]})});
+    }catch(error){
+      if(!String(error.message).toLowerCase().includes("existe")){
+        el("templateMessage").textContent = "Modèle chargé, mais catégorie à vérifier : "+error.message;
+      }
+    }
+    await loadCategories();
+  }
+  el("productCategory").value = model[1];
+  el("templateMessage").textContent = "Modèle chargé : "+model[0]+". Saisis le vrai prix, vérifie la catégorie et enregistre le produit.";
+  el("productPrice").focus();
+  el("produits").scrollIntoView({behavior:"smooth"});
+}
+
 
 function money(value){
   return Number(value || 0).toLocaleString("fr-FR") + " FCFA";
@@ -366,6 +417,7 @@ async function startDashboard(){
     "Chargement du tableau de bord terminé.";
 }
 
+renderModelTemplates();
 startDashboard();
 </script>
 </body>
