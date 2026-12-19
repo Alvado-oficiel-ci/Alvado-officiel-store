@@ -33,7 +33,7 @@ main{max-width:1240px;margin:auto;padding:12px 20px}
 .section-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
 .trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto;max-width:1240px;padding:0 20px}
 .trust-strip div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px;text-align:center;font-size:13px;font-weight:700}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}\n.inspiration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n.inspiration-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}\n.inspiration-card img{display:block;width:100%;height:220px;object-fit:cover;background:#f3f3f3}\n.inspiration-card h3{font-size:14px;margin:10px 11px 4px;line-height:1.3}\n.inspiration-card span{display:block;margin:0 11px 12px;color:var(--muted);font-size:11px}\n.inspiration-note{font-size:12px;line-height:1.5;color:#6b5a4d;margin:14px 0 0;background:#fff8f2;padding:10px;border-radius:8px}
 .product,.panel{background:white;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:15px;box-shadow:0 3px 14px #00000006}
 .product{transition:.2s;position:relative}
 .product:hover{transform:translateY(-3px);box-shadow:0 8px 24px #00000010}
@@ -60,7 +60,7 @@ footer{text-align:center;padding:28px;background:#202124;color:white;margin-top:
 .product .category-tag{font-size:11px;color:#7a8188;text-transform:uppercase;letter-spacing:.5px}
 .product .stock-note{font-size:12px;color:#55745a}
 .hidden{display:none}
-@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}.header-actions a{flex:1;text-align:center}.trust-strip{grid-template-columns:1fr;padding:0 12px}main{padding:10px 12px}.hero{margin:12px;border-radius:12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:10px}.photo{height:145px}.product h3{font-size:13px}.product button{width:100%;padding:10px 6px;font-size:12px}}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}.header-actions a{flex:1;text-align:center}.trust-strip{grid-template-columns:1fr;padding:0 12px}main{padding:10px 12px}.hero{margin:12px;border-radius:12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:10px}.photo{height:145px}.inspiration-card img{height:150px}.inspiration-card h3{font-size:12px}.product h3{font-size:13px}.product button{width:100%;padding:10px 6px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -95,6 +95,33 @@ footer{text-align:center;padding:28px;background:#202124;color:white;margin-top:
   <div class="flash-head"><div><span class="eyebrow">SÉLECTION ALVADO</span><h2>⚡ Les offres du moment</h2><p>Les prix promotionnels sont affichés directement sur les articles.</p></div><a href="#boutique">Voir la boutique ↓</a></div>
   <div id="promoProducts" class="products"><p>Chargement des offres...</p></div>
 </section>
+
+<section class="flash-wrap" id="catalogue-inspiration">
+  <div class="flash-head">
+    <div><span class="eyebrow">NOUVELLE COLLECTION</span><h2>Découvrez nos 16 inspirations</h2>
+    <p>Chaussures, vêtements et accessoires — visuels de présentation, articles et tarifs à confirmer.</p></div>
+  </div>
+  <div class="inspiration-grid">
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop&q=85" alt="Basket rouge"><h3>Basket urbaine rouge</h3><span>Baskets urbaines</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=700&auto=format&fit=crop&q=85" alt="Basket tendance"><h3>Basket tendance</h3><span>Baskets urbaines</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=700&auto=format&fit=crop&q=85" alt="Sneakers modernes"><h3>Sneakers modernes</h3><span>Baskets urbaines</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=700&auto=format&fit=crop&q=85" alt="Basket sport"><h3>Basket sport</h3><span>Baskets urbaines</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=700&auto=format&fit=crop&q=85" alt="Chaussure casual"><h3>Chaussure casual</h3><span>Chaussures</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=700&auto=format&fit=crop&q=85" alt="Basket premium"><h3>Basket premium</h3><span>Baskets urbaines</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1595341888016-a392ef81b7de?w=700&auto=format&fit=crop&q=85" alt="Chaussures élégantes"><h3>Chaussures élégantes</h3><span>Chaussures habillées</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1520256862855-998c1a4a5a2?w=700&auto=format&fit=crop&q=85" alt="Chaussures en cuir"><h3>Style cuir classique</h3><span>Mocassins & cuir</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=700&auto=format&fit=crop&q=85" alt="Chemise homme"><h3>Chemise élégante</h3><span>Chemises</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=700&auto=format&fit=crop&q=85" alt="Chemise habillée"><h3>Chemise habillée</h3><span>Chemises</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1627225924765-552d49cf47ad?w=700&auto=format&fit=crop&q=85" alt="Ensemble vestimentaire"><h3>Ensemble moderne</h3><span>Ensembles</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=700&auto=format&fit=crop&q=85" alt="T-shirt homme"><h3>T-shirt essentiel</h3><span>Vêtements</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=85" alt="Montre classique"><h3>Montre classique</h3><span>Montres</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=700&auto=format&fit=crop&q=85" alt="Montre élégante"><h3>Montre élégante</h3><span>Montres</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=700&auto=format&fit=crop&q=85" alt="Montre moderne"><h3>Montre moderne</h3><span>Accessoires</span></article>
+    <article class="inspiration-card"><img src="https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=700&auto=format&fit=crop&q=85" alt="Chaussure habillée"><h3>Chaussure habillée</h3><span>Chaussures</span></article>
+  </div>
+  <p class="inspiration-note">Ces photos servent d'exemples visuels. Elles ne représentent pas encore un stock réel et ne peuvent pas être commandées. Les vrais articles, prix et quantités seront publiés dans « La boutique » après validation.</p>
+</section>
+
 <div class="section-heading"><div><h2 id="boutique">La boutique</h2><p>Recherchez un article ou choisissez une catégorie.</p></div></div>
 <div class="shop-tools">
   <input id="productSearch" type="search" placeholder="🔎 Rechercher chaussures, vêtements..." aria-label="Rechercher un produit">
