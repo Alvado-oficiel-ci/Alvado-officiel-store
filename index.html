@@ -7,52 +7,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ALVADO OFFICIEL STORE</title>
 <style>
+:root{--orange:#f36b21;--ink:#202124;--muted:#687078;--line:#eceff1;--bg:#f4f5f7}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
-header{background:#f36b21;color:white;padding:20px;text-align:center}
-header h1{margin:5px;font-size:25px}
-nav{background:#222;padding:14px;text-align:center}
-nav a{color:white;text-decoration:none;margin:8px;display:inline-block}
-.hero{background:#39251b;color:white;padding:45px 20px;text-align:center}
-.hero h2{font-size:27px}
-button{background:#f36b21;color:white;border:0;padding:12px 18px;border-radius:6px;cursor:pointer}
-button:disabled{opacity:.5}
-main{max-width:1100px;margin:auto;padding:18px}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.product,.panel{background:white;padding:18px;border-radius:10px;margin-bottom:15px}
-.photo{width:100%;height:190px;object-fit:contain;background:#fff0e6;border-radius:8px}
-.price{color:#e65e15;font-weight:bold;font-size:20px}
-.old-price{text-decoration:line-through;color:#888}
-input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:6px}
-label{display:block;margin-top:10px;font-weight:bold}
-.cart-line{border-bottom:1px solid #ddd;padding:12px 0}
-.notice{padding:12px;background:#fff0e6;border-radius:8px;margin:10px 0}
-footer{text-align:center;padding:25px;background:#222;color:white;margin-top:30px}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.topbar{background:#202124;color:#fff;padding:8px 4%;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:#fff;padding:18px 4%;display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 2px 10px #0000000a}
+header h1{margin:0;color:var(--orange);font-size:clamp(20px,3vw,29px);font-weight:900;letter-spacing:-.7px}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.header-actions a{color:#333;text-decoration:none;font-weight:700;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+nav{background:#fff;padding:0 4%;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:22px;overflow:auto;white-space:nowrap}
+nav a{color:#34383c;text-decoration:none;padding:14px 2px;display:inline-block;font-weight:700;font-size:13px}
+nav a:hover{color:var(--orange)}
+.hero{margin:20px auto;max-width:1240px;border-radius:16px;overflow:hidden;background:linear-gradient(110deg,#241b18 0%,#503022 58%,#b94c1d 100%);color:white;padding:clamp(28px,6vw,66px);position:relative}
+.hero:after{content:"ALVADO";position:absolute;right:3%;bottom:-28px;font-size:clamp(70px,14vw,170px);font-weight:900;color:#ffffff0c;pointer-events:none}
+.hero h2{font-size:clamp(27px,4vw,44px);max-width:620px;margin:0 0 12px;line-height:1.12}
+.hero p{color:#f5ded2;max-width:520px;line-height:1.6}
+button{background:var(--orange);color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;font-weight:800;transition:.2s}
+button:hover{background:#d95613;transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1240px;margin:auto;padding:12px 20px}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+.section-heading h2{margin:0;font-size:23px}
+.section-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto;max-width:1240px;padding:0 20px}
+.trust-strip div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px;text-align:center;font-size:13px;font-weight:700}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.product,.panel{background:white;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:15px;box-shadow:0 3px 14px #00000006}
+.product{transition:.2s;position:relative}
+.product:hover{transform:translateY(-3px);box-shadow:0 8px 24px #00000010}
+.product h3{font-size:15px;line-height:1.35;min-height:38px}
+.photo{width:100%;height:205px;object-fit:contain;background:#fafafa;border-radius:8px}
+.price{color:#e65e15;font-weight:900;font-size:21px}
+.old-price{text-decoration:line-through;color:#888;font-size:13px}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #dfe3e6;border-radius:7px;background:#fff}
+label{display:block;margin-top:10px;font-weight:700;font-size:13px}
+.cart-line{border-bottom:1px solid #eee;padding:12px 0}
+.notice{padding:13px;background:#fff3e9;border:1px solid #ffdfc9;border-radius:8px;margin:10px 0;line-height:1.5}
+footer{text-align:center;padding:28px;background:#202124;color:white;margin-top:30px}
 .hidden{display:none}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}.header-actions a{flex:1;text-align:center}.trust-strip{grid-template-columns:1fr;padding:0 12px}main{padding:10px 12px}.hero{margin:12px;border-radius:12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:10px}.photo{height:145px}.product h3{font-size:13px}.product button{width:100%;padding:10px 6px;font-size:12px}}
 </style>
 </head>
 <body>
+<div class="topbar"><span>Bienvenue dans la boutique officielle ALVADO</span><span>Livraison à Abidjan et expédition partout en Côte d'Ivoire</span></div>
 <header>
-<h1>ALVADO OFFICIEL STORE</h1>
-<p>Votre boutique de chaussures et vêtements</p>
+  <div><h1>ALVADO</h1><p>OFFICIEL STORE · Chaussures & vêtements</p></div>
+  <div class="header-actions">
+    <a href="#boutique">Découvrir</a>
+    <a href="#panier">🛒 Panier (<span id="cartCount">0</span>)</a>
+    <a href="/admin/">Administration</a>
+  </div>
 </header>
-
 <nav>
-<a href="#boutique">Boutique</a>
-<a href="#panier">Panier (<span id="cartCount">0</span>)</a>
-<a href="#livraison">Livraison</a>
-<a href="#contact">Contact</a>
+<a href="#boutique">TOUS LES ARTICLES</a>
+<a href="#panier">MON PANIER</a>
+<a href="#livraison">LIVRAISON</a>
+<a href="#contact">CONTACT</a>
 </nav>
-
 <section class="hero">
-<h2>Bienvenue chez ALVADO OFFICIEL STORE</h2>
-<p>Découvrez nos chaussures et vêtements.</p>
-<a href="#boutique"><button>Découvrir la boutique</button></a>
+  <h2>Le style qui vous ressemble.</h2>
+  <p>Découvrez notre sélection de chaussures et vêtements. Des articles tendance, des prix accessibles et une commande simple directement sur notre boutique.</p>
+  <a href="#boutique"><button>ACHETER MAINTENANT</button></a>
 </section>
+<div class="trust-strip">
+  <div>🚚 Livraison à domicile</div>
+  <div>🇨🇮 Expédition partout en Côte d'Ivoire</div>
+  <div>🔒 Commande directement sur le site</div>
+</div>
 
 <main>
-<h2 id="boutique">Notre boutique</h2>
-<p>Choisissez vos articles et ajoutez-les au panier.</p>
+<div class="section-heading"><div><h2 id="boutique">Nos articles</h2><p>Parcourez la sélection ALVADO et ajoutez vos favoris au panier.</p></div></div>
 <div id="products" class="products">
 <p>Chargement des produits...</p>
 </div>
